@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Add New Item - Expiry Tracker</title>
+    <style>
+      
+        .form-container {
+            max-width: 450px;
+            margin: 60px auto;  body {
+            font-family: Arial, sans-serif;
+            background: #f1f1f1;
+            margin: 0;
+            padding: 0;
+        }
+            background: #fff;
+            padding: 30px 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+        form label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+            color: #555;
+        }
+        input[type="text"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 6px rgba(0, 123, 255, 0.4);
+        }
+        input[readonly] {
+            background-color: #e9ecef;
+            cursor: default;
+        }
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: #007bff;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover,
+        button:focus {
+            background-color: #0056b3;
+            outline: none;
+        }
+        .message {
+            margin-top: 20px;
+            text-align: center;
+            color: #d9534f; /* Bootstrap danger red */
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container" role="main" aria-labelledby="formTitle">
+        <h2 id="formTitle">Add New Product Item</h2>
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            
+            <label for="id_name">Product Name:</label>
+            <input 
+                type="text" 
+                name="name" 
+                id="id_name" 
+                value="{{ form.name.value|default_if_none:'' }}" 
+                required 
+                aria-required="true"
+                placeholder="Enter product name"
+            >
+            
+            <label for="id_category">Category:</label>
+            <select name="category" id="id_category" required aria-required="true">
+                <option value="" disabled {% if not form.category.value %}selected{% endif %}>Select category</option>
+                <option value="Medicine" {% if form.category.value == 'Medicine' %}selected{% endif %}>Medicine</option>
+                <option value="Grocery" {% if form.category.value == 'Grocery' %}selected{% endif %}>Grocery</option>
+                <option value="Household" {% if form.category.value == 'Household' %}selected{% endif %}>Household</option>
+                <option value="Others" {% if form.category.value == 'Others' %}selected{% endif %}>Others</option>
+            </select>
+
+            <label for="id_expiry_date">Expiry Date:</label>
+            <input 
+                type="date" 
+                name="expiry_date" 
+                id="id_expiry_date" 
+                value="{{ form.expiry_date.value|default_if_none:'' }}" 
+                required 
+                aria-required="true"
+                min="{{ today_date }}"
+            >
+
+            <label for="id_barcode">Barcode:</label>
+            <input 
+                type="text" 
+                name="barcode" 
+                id="id_barcode" 
+                value="{{ barcode|default:'' }}" 
+                readonly 
+                aria-readonly="true"
+                title="Scanned barcode, read-only"
+            >
+
+            <button type="submit">Add Product</button>
+        </form>
+
+        {% if message %}
+        <div role="alert" class="message">
+            {{ message }}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

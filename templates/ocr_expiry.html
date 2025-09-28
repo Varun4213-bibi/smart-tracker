@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Scan Expiry with Webcam</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9fafb;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 490px;
+      width: 100%;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 11px;
+      box-shadow: 0 2px 10px #ccc;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    h2 {
+      text-align: center;
+      color: #512da8;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    video,
+    canvas {
+      width: 100%;
+      max-width: 460px;
+      border-radius: 9px;
+      border: 2px solid #512da8;
+      background: #000;
+      margin-bottom: 10px;
+      display: block;
+      user-select: none;
+    }
+    .btn {
+      background: #673ab7;
+      color: white;
+      border: none;
+      padding: 12px 0;
+      border-radius: 6px;
+      font-size: 1em;
+      width: 100%;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+    .btn:disabled {
+      background: #b39ddb;
+      cursor: not-allowed;
+    }
+    .btn:hover:not(:disabled) {
+      background: #512da8;
+    }
+    .alert {
+      padding: 12px 10px;
+      border-radius: 6px;
+      margin: 13px 0;
+      font-size: 1em;
+    }
+    .alert-success {
+      background: #e8f5e9;
+      color: #216037;
+      border: 1px solid #a5d6a7;
+    }
+    .alert-danger {
+      background: #ffebee;
+      color: #ab1313;
+      border: 1px solid #ef9a9a;
+    }
+    form#addInventoryBtnForm {
+      margin-top: 10px;
+    }
+    /* Responsive: scale canvas/video for small devices */
+    @media (max-width: 520px) {
+      video,
+      canvas {
+        max-width: 100%;
+      }
+      .container {
+        padding: 16px;
+        margin: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Medicine Expiry Date Scanner</h2>
+    <form method="post" enctype="multipart/form-data" id="ocrForm" action="{% url 'ocr_expiry' %}">
+      {% csrf_token %}
+      <video id="video" autoplay playsinline muted></video>
+      <button type="button" id="captureBtn" class="btn" aria-label="Capture photo from webcam">📸 Capture</button>
+      <canvas id="canvas" style="display:none;"></canvas>
+      <input type="hidden" name="captured_image" id="capturedImageInput" />
+      <button type="submit" id="submitBtn" class="btn" disabled>🪄 Scan & Extract Date</button>
+    </form>
+
+    {% if error_message %}
+      <div class="alert alert-danger" role="alert">{{ error_message }}</div>
+    {% endif %}
+
+    {% if expiry_date %}
+      <div class="alert alert-success" role="alert" aria-live="polite">
+        Detected Expiry Date: <strong>{{ expiry_date }}</strong>
+      </div>
+      <form method="get" action="{% url 'add_item' %}" id="addInventoryBtnForm">
+        <input type="hidden" name="expiry_date" value="{{ expiry_date }}" />
+        <button type="submit" class="btn" style="background: #388e3c;">Add to Inventory</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureBtn = document.getElementById('captureBtn');
+    const capturedImageInput = document.getElementById('capturedImageInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const context = canvas.getContext('2d');
+
+    // Start webcam video
+    function startWebcam() {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false })
+          .then(stream => {
+            video.srcObject = stream;
+            video.muted = true;
+            video.play();
+          })
+          .catch(err => {
+            alert("Could not access the webcam. Please allow camera permission.");
+            console.error("Webcam error: ", err);
+          });
+      } else {
+        alert("Webcam not supported by your browser.");
+      }
+    }
+
+    // Capture a frame from video and set to hidden input
+    captureBtn.onclick = () => {
+      if (video.videoWidth && video.videoHeight) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageDataUrl = canvas.toDataURL('image/png');
+        capturedImageInput.value = imageDataUrl;
+        submitBtn.disabled = false;
+        submitBtn.focus();  // Focus submit button for accessibility
+      } else {
+        alert("Please allow camera access and wait for video to load.");
+      }
+    };
+
+    // Start webcam on page load
+    window.addEventListener('DOMContentLoaded', startWebcam);
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Item</title>
+</head>
+<body>
+    <h2>Add Item</h2>
+
+    {% if barcode %}
+        <p><strong>Barcode:</strong> {{ barcode }}</p>
+        <p><strong>Product:</strong> {{ product_name }}</p>
+    {% else %}
+        <p>No barcode scanned or entered yet.</p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Item</button>
+    </form>
+
+    <p><a href="{% url 'scan_items' %}">Scan another barcode</a></p>
+    <p><a href="{% url 'view_items' %}">View all items</a></p>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tracked Medicines & Expiry Status</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons (for pretty action buttons) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <style>
+    body {
+      background: #f9fafb;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+    }
+    h1 {
+      color: #4a148c;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .table {
+      margin: 0;
+      background: #fff;
+    }
+    .badge {
+      font-size: 1em;
+    }
+    .table thead th {
+      background: #736ced;
+      color: white;
+      border: none;
+      font-size: 1.08em;
+    }
+    .table-striped > tbody > tr.table-danger > * {
+      background-color: #ffc6c6 !important;
+    }
+    .table-striped > tbody > tr.table-warning > * {
+      background-color: #fff1b8 !important;
+    }
+    .table-striped > tbody > tr.table-info > * {
+      background-color: #c8e6fc !important;
+    }
+    .table-striped > tbody > tr.table-success > * {
+      background-color: #d6ecc6 !important;
+    }
+    .expired-chip {
+      background: #c62828;
+      color: white;
+    }
+    .expiring-chip {
+      background: #f59c16;
+      color: #443900;
+    }
+    .safe-chip {
+      background: #369f2c;
+      color: white;
+    }
+    .actions .btn {
+      margin-right: 4px;
+    }
+    @media (max-width: 890px) {
+      .table-responsive {
+        font-size: 0.97em;
+      }
+      .container {
+        padding: 4px;
+      }
+      th,
+      td {
+        padding: 6px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="my-4"><i class="bi bi-clipboard-check"></i> YOUR INVENTORY</h1>
+    <div class="card shadow">
+      <div class="card-body p-0">
+        {% if items %}
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Expiry Date</th>
+                <th>Days Left</th>
+                <th>Status</th>
+                <th>Barcode</th>
+                <th>Notes</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
+              <tr
+                class="{% if item.expiry_status == 'Expired' %}table-danger
+                         {% elif item.expiry_status == 'Expiring Soon' %}table-warning
+                         {% elif item.expiry_status == 'Expiring in 30 Days' %}table-info
+                         {% elif item.expiry_status == 'Safe' %}table-success
+                         {% endif %}">
+                <td class="fw-semibold">{{ item.name }}</td>
+                <td>{{ item.category }}</td>
+                <td>
+                  <span>
+                    {{ item.expiry_date|date:"F j, Y" }}
+                  </span>
+                </td>
+                <td>
+                  {% if item.days_left is not None %}
+                    {% if item.days_left < 0 %}
+                      <span class="expired-chip badge">
+                        Expired {{ item.abs_days_left }} day{{ item.abs_days_left|pluralize }} ago
+                      </span>
+                    {% elif item.days_left == 0 %}
+                      <span class="expiring-chip badge">Today</span>
+                    {% elif item.days_left <= 7 %}
+                      <span class="expiring-chip badge">
+                        {{ item.days_left }} day{{ item.days_left|pluralize }} left
+                      </span>
+                    {% elif item.days_left <= 30 %}
+                      <span class="badge bg-info text-dark">
+                        {{ item.days_left }} day{{ item.days_left|pluralize }} left
+                      </span>
+                    {% else %}
+                      <span class="safe-chip badge">
+                        {{ item.days_left }} day{{ item.days_left|pluralize }} left
+                      </span>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if item.expiry_status == 'Expired' %}
+                    <span class="expired-chip badge">Expired</span>
+                  {% elif item.expiry_status == 'Expiring Soon' %}
+                    <span class="expiring-chip badge">Expiring Soon</span>
+                  {% elif item.expiry_status == 'Expiring in 30 Days' %}
+                    <span class="badge bg-info text-dark">Expiring in 30 Days</span>
+                  {% elif item.expiry_status == 'Expires Today' %}
+                    <span class="expiring-chip badge">Today</span>
+                  {% else %}
+                    <span class="safe-chip badge">Safe</span>
+                  {% endif %}
+                </td>
+                <td>{{ item.barcode }}</td>
+                <td>{{ item.notes|default:"—" }}</td>
+                <td class="text-center actions">
+                  <a href="{% url 'add_item' %}?barcode={{ item.barcode }}" class="btn btn-outline-success btn-sm" title="Edit">
+                    <i class="bi bi-pencil-square"></i>
+                  </a>
+                  <form method="post" action="{% url 'delete_item' item.id %}" style="display:inline;" onsubmit="return confirm('Delete this item?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="p-5 text-center text-secondary">
+          <h4>No items to display.</h4>
+          <p>
+            <a href="{% url 'add_item' %}" class="btn btn-primary mt-2">
+              <i class="bi bi-plus-lg"></i> Add a new item
+            </a>
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
