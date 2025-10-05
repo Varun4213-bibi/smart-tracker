@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Smart Tracker - Home{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4">Smart Tracker</h1>
+        <p class="lead">Your personal expiry date tracker to manage and monitor your products efficiently.</p>
+    </div>
+    <div class="row text-center">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total Items</h5>
+                    <p class="card-text display-5">{{ total_items }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Expired Items</h5>
+                    <p class="card-text display-5 text-danger">{{ expired_items }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Expiring Soon</h5>
+                    <p class="card-text display-5 text-warning">{{ expiring_soon_items }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="text-center mt-4">
+        <a href="{% url 'add_item' %}" class="btn btn-primary btn-lg me-3">Add New Item</a>
+        <a href="{% url 'view_items' %}" class="btn btn-secondary btn-lg">View All Items</a>
+    </div>
+</div>
+{% endblock %}

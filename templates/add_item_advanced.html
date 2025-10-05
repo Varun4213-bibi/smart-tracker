@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Add Item - Expiry Tracker{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Add New Item</h2>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="id_name" class="form-label">Name</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div class="text-danger">{{ form.name.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label for="id_category" class="form-label">Category</label>
+            {{ form.category }}
+            {% if form.category.errors %}
+                <div class="text-danger">{{ form.category.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label for="id_barcode" class="form-label">Barcode</label>
+            {{ form.barcode }}
+            {% if form.barcode.errors %}
+                <div class="text-danger">{{ form.barcode.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label for="id_expiry_date" class="form-label">Expiry Date</label>
+            {{ form.expiry_date }}
+            {% if form.expiry_date.errors %}
+                <div class="text-danger">{{ form.expiry_date.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label for="id_notes" class="form-label">Notes</label>
+            {{ form.notes }}
+            {% if form.notes.errors %}
+                <div class="text-danger">{{ form.notes.errors }}</div>
+            {% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary me-2">Add Item</button>
+        <a href="{% url 'view_items' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
